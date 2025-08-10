@@ -15,11 +15,30 @@ if (-not (Test-Path $outputFolder)) {
     New-Item -Path $outputFolder -ItemType Directory | Out-Null
 }
 
-$sigcheckPath = Join-Path (Get-Location) "sigcheck64.exe"
+# Define download folder and sigcheck path
+$downloadsFolder = "$env:USERPROFILE\Downloads\SysinternalsSuite"
+$sigcheckPath = Join-Path $downloadsFolder "sigcheck64.exe"
 
+# Download and extract Sysinternals Suite if sigcheck64.exe is not found
 if (-not (Test-Path $sigcheckPath)) {
-    Write-Error "sigcheck64.exe NOT FOUND in current directory! Please add it and rerun."
-    exit
+    Write-Host "sigcheck64.exe NOT FOUND, downloading Sysinternals Suite..."
+
+    $sysinternalsZipUrl = "https://download.sysinternals.com/files/SysinternalsSuite.zip"
+    $zipPath = Join-Path $env:USERPROFILE "Downloads\SysinternalsSuite.zip"
+
+    # Download zip
+    Invoke-WebRequest -Uri $sysinternalsZipUrl -OutFile $zipPath
+
+    # Extract zip
+    Expand-Archive -Path $zipPath -DestinationPath $downloadsFolder -Force
+
+    # Remove zip to clean up
+    Remove-Item $zipPath
+
+    if (-not (Test-Path $sigcheckPath)) {
+        Write-Error "Failed to download or extract sigcheck64.exe!"
+        exit
+    }
 }
 
 Write-Host "Using sigcheck64 at: $sigcheckPath"
